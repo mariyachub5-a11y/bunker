@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>БУНКЕР (by WNSMRT)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="seasonLayer" class="season-layer" aria-hidden="true"></div>
+
+  <div id="voteBanner" class="banner hide">
+    <div class="banner-card">
+      <div id="bannerTag" class="card-cat">Итог голосования</div>
+      <div id="bannerTitle" class="banner-title"></div>
+      <p id="bannerSub" class="muted"></p>
+    </div>
+  </div>
+
+  <div id="abilityModal" class="modal hide">
+    <div class="modal-card">
+      <div class="card-cat">Особое условие</div>
+      <h2 id="abilityTitle"></h2>
+      <p id="abilityHint" class="muted"></p>
+      <div id="abilityBody"></div>
+      <div id="abilityMsg" class="msg"></div>
+      <button id="abilityConfirmBtn" type="button">Применить</button>
+      <button id="abilityCancelBtn" class="sec" type="button">Отмена</button>
+    </div>
+  </div>
+
+  <div id="endingModal" class="modal hide">
+    <div class="modal-card ending-sheet">
+      <div class="card-cat">Итоги экспедиции</div>
+      <div id="endingVerdict" class="ending-verdict"></div>
+      <p id="endingReason" class="muted"></p>
+      <div id="endingWinners" class="ending-pills"></div>
+      <div id="endingDetails" class="summary-list"></div>
+      <button id="endingCloseBtn" class="sec" type="button">Посмотреть стол</button>
+      <button id="endingRestartBtn" class="hide" type="button">Новая партия</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header class="hero">
+      <h1 class="hero-main">БУНКЕР (by WNSMRT)</h1>
+      <p id="heroPackName" class="hero-pack">Базовый пак</p>
+      <div class="theme-bar" role="group" aria-label="Выбор темы">
+        <button class="theme-btn" type="button" data-theme="auto">Авто</button>
+        <button class="theme-btn" type="button" data-theme="base">Обычная</button>
+        <button class="theme-btn" type="button" data-theme="winter">Зима</button>
+        <button class="theme-btn" type="button" data-theme="summer">Лето</button>
+      </div>
+    </header>
+
+    <section id="homeScreen" class="narrow">
+      <div class="box anim-in">
+        <h2>Твоё имя</h2>
+        <input id="nameInput" type="text" maxlength="18" placeholder="Например, Дима" />
+        <div id="statusMsg" class="msg"></div>
+      </div>
+
+      <div class="tabs">
+        <button id="tabHostBtn" class="tab active" type="button">Создать комнату</button>
+        <button id="tabJoinBtn" class="tab" type="button">Войти по коду</button>
+      </div>
+
+      <div id="hostPanel" class="box anim-in">
+        <h2>Настройка лобби</h2>
+        <label class="field-label" for="maxPlayersInput">
+          Игроков в партии: <strong id="maxPlayersVal">6</strong> (от 3 до 20)
+        </label>
+        <input id="maxPlayersInput" type="range" min="3" max="20" value="6" />
+
+        <h2 style="margin-top:18px">Личный пак карт</h2>
+        <p id="packInfo" class="muted"></p>
+        <label class="file-btn" for="fileInput">Выбрать файл пака (.json)</label>
+        <input id="fileInput" type="file" accept=".json,application/json" />
+        <textarea id="jsonText" rows="3" placeholder="Или вставь сюда текст JSON-пака"></textarea>
+        <button id="loadTextBtn" class="sec" type="button">Загрузить пак из текста</button>
+        <div id="packMsg" class="msg"></div>
+        <button id="createBtn" type="button">Создать сессию</button>
+      </div>
+
+      <div id="joinPanel" class="box anim-in hide">
+        <h2>Код комнаты</h2>
+        <p class="muted">Спроси 4 буквы у ведущего</p>
+        <input id="codeInput" class="code-input" type="text" maxlength="4" placeholder="ABCD" />
+        <button id="joinBtn" type="button">Подключиться</button>
+      </div>
+    </section>
+
+    <section id="lobbyScreen" class="narrow hide">
+      <div class="box anim-in">
+        <h2>Код для подключения</h2>
+        <div id="roomCodeText" class="room-code">----</div>
+        <p id="lobbyPackText" class="muted" style="text-align:center"></p>
+      </div>
+      <div class="box anim-in">
+        <h2>Игроки в комнате (<span id="playersCount">0</span>/<span id="playersMax">6</span>)</h2>
+        <div id="lobbyLimitWrap" class="hide" style="margin:8px 0 12px">
+          <label class="field-label" for="lobbyMaxInput">
+            Лимит игроков: <strong id="lobbyMaxVal">6</strong> (3–20)
+          </label>
+          <input id="lobbyMaxInput" type="range" min="3" max="20" value="6" />
+        </div>
+        <div id="lobbyPlayers"></div>
+        <button id="startBtn" class="hide" type="button">Начать игру (минимум 3 игрока)</button>
+        <p id="waitHostHint" class="muted hide">Ждём, пока ведущий запустит партию…</p>
+        <button id="leaveLobbyBtn" class="sec" type="button">Выйти из комнаты</button>
+      </div>
+    </section>
+
+    <section id="introScreen" class="narrow hide">
+      <div class="box anim-in">
+        <div class="card-cat">Вводная перед входом</div>
+        <h2>Предыстория катастрофы и бункера</h2>
+        <div class="world">
+          <div class="card-cat">Апокалипсис</div>
+          <div id="introCat" class="card-val"></div>
+          <p id="introCatStory" class="muted"></p>
+        </div>
+        <div class="world bunk">
+          <div class="card-cat">Убежище</div>
+          <div id="introBunk" class="card-val"></div>
+          <p id="introBunkMeta" class="muted"></p>
+          <p id="introBunkStory" class="muted"></p>
+        </div>
+        <p id="introSeats" class="muted" style="margin-top:12px"></p>
+        <button id="introReadyBtn" type="button">Понятно, к 1-му раунду</button>
+        <p id="introWaitText" class="muted"></p>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="hide">
+      <div class="board">
+        <div class="col">
+          <div class="box anim-in">
+            <h2>Мои карты</h2>
+            <p id="myQuotaText" class="muted"></p>
+            <div id="secretBox" class="secret-note hide"></div>
+            <div id="myCardsList"></div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="box anim-in">
+            <div id="roundBadge" class="card-cat"></div>
+            <h2 id="phaseTitle"></h2>
+            <p id="phaseHint" class="muted"></p>
+            <div class="counter-grid">
+              <div class="counter-item">
+                <div class="card-cat">В игре</div>
+                <div id="aliveCounter" class="counter-num">0</div>
+              </div>
+              <div class="counter-item">
+                <div id="progressLabel" class="card-cat">Открыли норму</div>
+                <div id="progressCounter" class="counter-num">0/0</div>
+              </div>
+            </div>
+            <div id="timerBox" class="timer hide">02:00</div>
+            <button id="skipVoteBtn" class="hide" type="button">Все проголосовали — завершить сейчас</button>
+            <div id="lastEvent" class="msg ok"></div>
+          </div>
+
+          <div id="voteBox" class="box anim-in hide">
+            <h2>Голосование на изгнание</h2>
+            <p class="muted">Способности на время голосования заблокированы</p>
+            <div id="voteList"></div>
+          </div>
+
+          <div id="endBox" class="box anim-in hide">
+            <div class="card-cat">Итоги партии</div>
+            <h2>Двери бункера закрыты</h2>
+            <div id="winnersList"></div>
+            <button id="openEndingBtn" type="button">Открыть окно итогов</button>
+          </div>
+
+          <div class="box anim-in">
+            <h2>Условия выживания</h2>
+            <div class="world">
+              <div class="card-cat">Катастрофа</div>
+              <div id="catText" class="card-val"></div>
+            </div>
+            <div class="world bunk">
+              <div class="card-cat">Бункер</div>
+              <div id="bunkText" class="card-val"></div>
+              <p id="bunkMeta" class="muted"></p>
+            </div>
+          </div>
+
+          <h2 class="table-head">Общий стол</h2>
+          <div id="tablePlayers"></div>
+
+          <button id="newRoundBtn" class="sec hide" type="button">Новая партия с этим составом</button>
+          <button id="leaveGameBtn" class="sec" type="button">Покинуть комнату</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+<script src="arg.js"></script>
+
+</body>
+</html>
